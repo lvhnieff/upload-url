@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/catbox-api",
+      "destination": "https://catbox.moe/user/api.php"
+    }
+  ]
+}

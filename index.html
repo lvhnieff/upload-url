@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#f8f8f8">
+<title>Uploader — Upload ke URL</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #f8f8f8;
+  --white: #fff;
+  --black: #111;
+  --gray: #888;
+  --border: #ededed;
+  --blue: #0066ff;
+  --green: #16a34a;
+  --green-bg: #f0fdf4;
+  --red: #dc2626;
+  --red-bg: #fef2f2;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Inter', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--bg);
+  color: var(--black);
+  min-height: 100vh;
+  padding: 30px 16px;
+}
+
+.container {
+  width: 100%;
+  max-width: 460px;
+  margin: auto;
+}
+
+/* HEADER */
+.header { margin: 12px 0 28px; }
+.logo { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
+.logo-icon {
+  width: 38px; height: 38px; background: var(--blue); color: white;
+  border-radius: 11px; display: grid; place-items: center;
+  font-size: 20px; font-weight: 800;
+}
+.logo-name { font-size: 14px; font-weight: 800; letter-spacing: -.4px; }
+.logo-name span { color: var(--blue); }
+.header h1 { font-size: 27px; letter-spacing: -1.2px; font-weight: 800; line-height: 1.2; }
+.header p { color: var(--gray); font-size: 12px; margin-top: 9px; line-height: 1.6; }
+
+/* MAIN CARD */
+.card {
+  background: white; border: 1px solid var(--border);
+  border-radius: 17px; padding: 20px;
+  box-shadow: 0 5px 25px rgba(0,0,0,.025);
+}
+.card-heading { font-size: 14px; font-weight: 750; margin-bottom: 7px; }
+.card-desc { font-size: 11px; color: var(--gray); line-height: 1.6; margin-bottom: 20px; }
+
+/* UPLOAD ZONE */
+.upload-zone {
+  border: 2px dashed #d4d4d4;
+  border-radius: 12px;
+  padding: 32px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: .2s;
+  background: #fafafa;
+  margin-bottom: 15px;
+}
+.upload-zone:hover, .upload-zone.dragover {
+  border-color: var(--blue);
+  background: #f0f7ff;
+}
+.upload-zone.has-file {
+  border-style: solid;
+  border-color: var(--green);
+  background: var(--green-bg);
+}
+.upload-icon {
+  width: 44px; height: 44px; margin: 0 auto 12px;
+  background: #e5e5e5; color: #666;
+  border-radius: 12px; display: grid; place-items: center;
+  font-size: 22px;
+}
+.upload-zone.has-file .upload-icon { background: var(--green); color: white; }
+.upload-label { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+.upload-hint { font-size: 10px; color: var(--gray); }
+.upload-zone input[type="file"] { display: none; }
+
+/* PREVIEW */
+.preview-box {
+  text-align: center;
+  margin-bottom: 15px;
+}
+.preview-img {
+  max-width: 100%;
+  max-height: 200px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  display: none;
+}
+.file-info {
+  font-size: 10px;
+  color: var(--gray);
+  margin-top: 8px;
+  word-break: break-all;
+}
+
+/* BUTTON */
+.search-btn {
+  width: 100%; height: 48px; border: none; border-radius: 10px;
+  background: #111; color: white; font-size: 12px; font-weight: 700;
+  cursor: pointer; transition: .2s;
+}
+.search-btn:active { transform: scale(.98); }
+.search-btn:disabled { opacity: .6; cursor: wait; }
+
+/* TOAST */
+.toast {
+  display: none; font-size: 11px; line-height: 1.6;
+  padding: 12px; border-radius: 9px; margin-top: 13px;
+}
+.toast.show { display: block; }
+.toast.error { background: var(--red-bg); color: var(--red); }
+.toast.success { background: var(--green-bg); color: var(--green); }
+
+/* RESULT */
+.result { display: none; border-top: 1px solid var(--border); margin-top: 20px; padding-top: 21px; }
+.result.show { display: block; }
+.result-heading {
+  font-size: 11px; color: #999; font-weight: 700;
+  letter-spacing: .5px; text-transform: uppercase; margin-bottom: 17px;
+}
+
+/* LINK CARD */
+.link-card {
+  background: #fafafa; border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px;
+  margin-bottom: 15px;
+  word-break: break-all;
+}
+.link-url {
+  font-size: 12px; color: var(--blue); font-weight: 600;
+  text-decoration: none; display: block; line-height: 1.5;
+}
+.link-url:hover { text-decoration: underline; }
+
+/* ACTION BUTTONS */
+.action-group { display: flex; gap: 10px; }
+.btn-action {
+  flex: 1; height: 44px; border-radius: 10px; border: none;
+  font-size: 12px; font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  transition: .15s; text-decoration: none;
+}
+.btn-action:active { transform: scale(.97); }
+.btn-copy {
+  background: #111; color: white;
+}
+.btn-open {
+  background: var(--blue); color: white;
+}
+
+/* FOOTER */
+.footer { text-align: center; margin-top: 23px; font-size: 10px; color: #aaa; }
+.footer b { color: #555; }
+
+@media(max-width:380px) {
+  body { padding: 20px 12px; }
+  .card { padding: 16px; }
+  .header h1 { font-size: 24px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon">H</div>
+      <div class="logo-name">vhann<span> Uploader</span></div>
+    </div>
+    <h1>Upload File<br>to URL.</h1>
+    <p>Upload gambar atau file ke vhann upload secara anonim dan dapatkan link permanennya.</p>
+  </header>
+
+  <main class="card">
+    <div class="card-heading">Upload File</div>
+    <div class="card-desc">Maksimal ukuran file adalah 200MB.</div>
+
+    <div class="upload-zone" id="uploadZone">
+      <div class="upload-icon" id="uploadIcon">+</div>
+      <div class="upload-label" id="uploadLabel">Klik untuk pilih file</div>
+      <div class="upload-hint">atau seret file ke sini</div>
+      <input type="file" id="fileInput">
+    </div>
+
+    <div class="preview-box">
+      <img id="imagePreview" class="preview-img">
+      <div class="file-info" id="fileInfo"></div>
+    </div>
+
+    <button class="search-btn" id="btn" disabled>Upload Sekarang</button>
+
+    <div class="toast" id="toast"></div>
+
+    <div class="result" id="result">
+      <div class="result-heading">Link Berhasil Dibuat</div>
+      
+      <div class="link-card">
+        <a href="#" class="link-url" id="finalUrl" target="_blank" rel="noopener noreferrer">-</a>
+      </div>
+
+      <div class="action-group">
+        <button class="btn-action btn-copy" id="btnCopy">
+          📋 Salin Link
+        </button>
+        <a href="#" class="btn-action btn-open" id="btnOpen" target="_blank" rel="noopener noreferrer">
+          ↗ Buka File
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    Powered by <b>v hann</b> &bull;
+  </footer>
+</div>
+
+<script>
+// ===== KONFIGURASI =====
+const CATBOX_API = "https://catbox.moe/user/api.php";
+
+const $ = id => document.getElementById(id);
+const fileInput = $("fileInput");
+const uploadZone = $("uploadZone");
+const btn = $("btn");
+const toast = $("toast");
+const result = $("result");
+
+let currentFile = null;
+let base64Data = null;
+let currentFinalUrl = "";
+
+// --- Toast ---
+function showToast(message, type = "success") {
+  toast.className = "toast show " + type;
+  toast.textContent = message;
+  setTimeout(() => toast.classList.remove("show"), 5000);
+}
+
+// --- Handle File ---
+function handleFile(file) {
+  if (file.size > 200 * 1024 * 1024) {
+    return showToast("File terlalu besar! Maksimal 200MB.", "error");
+  }
+
+  currentFile = file;
+  
+  $("fileInfo").textContent = `${file.name} · ${(file.size / 1024 / 1024).toFixed(2)} MB`;
+  uploadZone.classList.add("has-file");
+  $("uploadIcon").textContent = "✓";
+  $("uploadLabel").textContent = "File dipilih!";
+  btn.disabled = false;
+
+  // Baca file menjadi Base64 (untuk menembus CORS)
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    base64Data = e.target.result;
+    
+    // Tampilkan preview jika gambar
+    if (file.type.startsWith("image/")) {
+      const img = $("imagePreview");
+      img.src = base64Data;
+      img.style.display = "block";
+    } else {
+      $("imagePreview").style.display = "none";
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+// --- Event Listeners Upload Zone ---
+uploadZone.addEventListener("click", () => fileInput.click());
+uploadZone.addEventListener("dragover", e => { e.preventDefault(); uploadZone.classList.add("dragover"); });
+uploadZone.addEventListener("dragleave", () => uploadZone.classList.remove("dragover"));
+uploadZone.addEventListener("drop", e => {
+  e.preventDefault();
+  uploadZone.classList.remove("dragover");
+  if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+});
+
+fileInput.addEventListener("change", e => {
+  if (e.target.files.length) handleFile(e.target.files[0]);
+});
+
+// --- Upload to Catbox via URL (Bypass CORS) ---
+btn.addEventListener("click", async () => {
+  if (!currentFile || !base64Data) return showToast("Pilih file terlebih dahulu.", "error");
+
+  btn.disabled = true;
+  btn.textContent = "Mengunggah...";
+  result.classList.remove("show");
+  toast.classList.remove("show");
+
+  // Siapkan data untuk dikirim via POST FormData
+  const formData = new FormData();
+  formData.append("reqtype", "fileupload");
+  
+  // Konversi Base64 kembali ke Blob untuk dikirim
+  const blob = dataURItoBlob(base64Data);
+  formData.append("fileToUpload", blob, currentFile.name);
+
+  try {
+    const response = await fetch(CATBOX_API, {
+      method: "POST",
+      body: formData
+    });
+
+    // Catbox mengembalikan URL langsung dalam bentuk teks (bukan JSON)
+    const textData = await response.text();
+
+    if (!textData.startsWith("https://")) {
+      throw new Error("Gagal mengunggah: " + textData);
+    }
+
+    currentFinalUrl = textData.trim();
+    
+    // Tampilkan Hasil
+    const linkEl = $("finalUrl");
+    linkEl.href = currentFinalUrl;
+    linkEl.textContent = currentFinalUrl;
+    $("btnOpen").href = currentFinalUrl;
+    
+    result.classList.add("show");
+    showToast("Upload berhasil!", "success");
+
+  } catch (error) {
+    console.error(error);
+    showToast(error.message || "Terjadi kesalahan jaringan atau CORS.", "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Upload Sekarang";
+  }
+});
+
+// Helper: Konversi Data URI ke Blob
+function dataURItoBlob(dataURI) {
+  const byteString = atob(dataURI.split(',')[1]);
+  const mimeString = dataURI.split(',')[0].split(':')[1].split(';')[0];
+  const ab = new ArrayBuffer(byteString.length);
+  const ia = new Uint8Array(ab);
+  for (let i = 0; i < byteString.length; i++) {
+    ia[i] = byteString.charCodeAt(i);
+  }
+  return new Blob([ab], { type: mimeString });
+}
+
+// --- Copy Link ---
+$("btnCopy").addEventListener("click", async () => {
+  if (!currentFinalUrl) return;
+  try {
+    await navigator.clipboard.writeText(currentFinalUrl);
+    showToast("Link berhasil disalin!", "success");
+  } catch (err) {
+    showToast("Gagal menyalin link.", "error");
+  }
+});
+</script>
+</body>
+</html>
